@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "query-machine-env"
+version = "0.1.0"
+description = "Standalone CLI to dump the runtime shell env that E3SM/CIME case.setup would produce for a given (machine, compiler, mpilib, DEBUG, ...) combination."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Vijay Mahadevan" }]
+license = { text = "BSD-3-Clause" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Operating System :: POSIX",
+]
+# Runtime dep on CIME is satisfied at import time via e3sm_machine_env.cime_loader
+# (filesystem search + --cime-root / $CIME_ROOT). CIME is not a pip
+# package, so it is intentionally not listed here.
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+query-machine-env = "e3sm_machine_env.cli:main"
+
+[tool.setuptools]
+packages = ["e3sm_machine_env"]
+script-files = ["query_machine_env"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+
+"""Executable entrypoint for query_machine_env.
+
+Thin shim that adds the package directory to ``sys.path`` (so this
+script works whether the package is installed or used in-place) and
+forwards to :func:`e3sm_machine_env.cli.main`. All argument parsing, CIME bootstrap,
+and orchestration live in :mod:`e3sm_machine_env.cli`.
+"""
+
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+from e3sm_machine_env.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(main())
