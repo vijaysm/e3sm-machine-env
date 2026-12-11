@@ -4,6 +4,7 @@ translation."""
 from __future__ import annotations
 
 import pytest
+from e3sm_machine_env.cli import _call_with_optional_attributes
 
 
 pytestmark = pytest.mark.usefixtures("config_xml_source")
@@ -57,8 +58,8 @@ class TestFormatSh:
 
         machobj = _load_machine("chrysalis", machines_factory)
         compiler = "gnu"
-        mpilib = machobj.get_default_MPIlib(
-            attributes={"compiler": compiler, "threaded": False}
+        mpilib = _call_with_optional_attributes(
+            machobj.get_default_MPIlib, {"compiler": compiler, "threaded": False}
         )
         result = resolve_machine_env(
             machobj,
@@ -92,8 +93,8 @@ class TestFormatSh:
 
         machobj = _load_machine("chrysalis", machines_factory)
         compiler = "gnu"
-        mpilib = machobj.get_default_MPIlib(
-            attributes={"compiler": compiler, "threaded": False}
+        mpilib = _call_with_optional_attributes(
+            machobj.get_default_MPIlib, {"compiler": compiler, "threaded": False}
         )
         result = resolve_machine_env(
             machobj,
@@ -126,8 +127,8 @@ class TestFormatJson:
 
         machobj = _load_machine(KNOWN_CROSS_MACHINES[0], machines_factory)
         compiler = machobj.get_default_compiler()
-        mpilib = machobj.get_default_MPIlib(
-            attributes={"compiler": compiler, "threaded": False}
+        mpilib = _call_with_optional_attributes(
+            machobj.get_default_MPIlib, {"compiler": compiler, "threaded": False}
         )
         result = resolve_machine_env(
             machobj,
