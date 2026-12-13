@@ -259,6 +259,28 @@ def _emit(output_path: str | None, payload: str) -> None:
             f.write(payload)
 
 
+
+def _call_with_optional_attributes(fn, attributes, *args):
+    """Call a CIME ``Machines`` method, passing ``attributes=`` only if accepted.
+
+    CIME's ``Machines.get_default_MPIlib`` / ``is_valid_MPIlib`` took an
+    ``attributes`` kwarg in older releases; ESMCI/cime master (Dec 2026)
+    dropped it. Inspect the signature rather than catching ``TypeError`` so
+    genuine errors raised inside CIME are not masked.
+    """
+    import inspect
+
+    try:
+        params = inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        params = {}
+    accepts = "attributes" in params or any(
+        p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+    )
+    if accepts:
+        return fn(*args, attributes=attributes)
+    return fn(*args)
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Entrypoint. ``argv`` excludes ``sys.argv[0]``; tests pass it directly."""
     from pathlib import Path
@@ -348,8 +370,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     # --- Resolve defaults / validate ---
     try:
         compiler = args.compiler or machobj.get_default_compiler()
-        mpilib = args.mpilib or machobj.get_default_MPIlib(
-            attributes={"compiler": compiler, "threaded": args.threaded}
+        mpi_attrs = {"compiler": compiler, "threaded": args.threaded}
+        mpilib = args.mpilib or _call_with_optional_attributes(
+            machobj.get_default_MPIlib, mpi_attrs
         )
         if not machobj.is_valid_compiler(compiler):
             sys.stderr.write(
@@ -358,8 +381,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
             return EXIT_BAD_COMPILER_OR_MPILIB
-        if not machobj.is_valid_MPIlib(
-            mpilib, attributes={"compiler": compiler, "threaded": args.threaded}
+        if not _call_with_optional_attributes(
+            machobj.is_valid_MPIlib, mpi_attrs, mpilib
         ):
             sys.stderr.write(
                 "ERROR: MPI library '{}' is not valid for machine '{}' (compiler={})\n".format(
